@@ -15,15 +15,14 @@ main{max-width:760px;margin:auto;padding:0 16px 50px}.controls{display:flex;just
 .custom{display:none;justify-content:center;gap:8px;align-items:center;margin:12px auto 18px;flex-wrap:wrap}.custom.show{display:flex}.custom input{width:min(270px,75vw)}
 .status{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 10px}
 .spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:650px;margin:22px auto}.spread.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.spread.customgrid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
-.card{min-width:0;text-align:center;cursor:pointer;animation:appear .35s ease both}.card .frame{aspect-ratio:2/3;background:white;border:1px solid #c9bda6;padding:5px;box-shadow:0 3px 12px #0000000a;position:relative}.card .inner{height:100%;border:1px solid #d9cdb7;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px;color:#292722;overflow:hidden}.card .roman{font:11px Georgia,serif;letter-spacing:.14em}.art{width:100%;flex:1;display:flex;align-items:center;justify-content:center;padding:5px}.art svg{width:100%;height:100%;max-height:150px;stroke:#33312d;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.card .name{font:12px/1.3 Georgia,"Noto Serif SC",serif;min-height:30px;display:flex;align-items:center;justify-content:center}.card .position{font-size:11px;color:var(--muted);margin-top:6px}.card.reversed .frame{transform:rotate(180deg)}.card.reversed .name,.card.reversed .position{transform:none}
-.card.back .frame{background:#f4f0e8}.card.back .inner{background:repeating-linear-gradient(45deg,transparent,transparent 7px,#e7dfd1 8px,#e7dfd1 9px);justify-content:center}.card.back svg{width:65%;height:auto;stroke:#a58d67}
+.card{min-width:0;text-align:center;cursor:pointer;animation:appear .35s ease both}.card .frame{aspect-ratio:300/527;background:white;border:1px solid #c9bda6;padding:5px;box-shadow:0 3px 12px #0000000a;display:flex;align-items:center;justify-content:center;overflow:hidden}.card img{display:block;width:100%;height:100%;object-fit:contain}.card .fail{font-size:10px;color:var(--muted)}.card .name{font:12px/1.3 Georgia,"Noto Serif SC",serif;min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:8px}.card .position{font-size:11px;color:var(--muted)}.card.reversed img{transform:rotate(180deg)}
 @keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .empty{text-align:center;color:#aaa49a;font:14px Georgia,serif;padding:65px 10px}.empty .star{font-size:28px;display:block;color:#b39a6d;margin-bottom:12px}
-@media(max-width:520px){header{padding-top:28px}.spread{gap:7px}.spread.five{gap:5px}.card .frame{padding:3px}.card .inner{padding:5px 2px}.card .roman{font-size:9px}.card .name{font-size:10px;min-height:26px}.card .position{font-size:9px}.art svg{max-height:100px}}
+@media(max-width:520px){header{padding-top:28px}.spread{gap:7px}.spread.five{gap:5px}.card .frame{padding:3px}.card .name{font-size:10px}.card .position{font-size:9px}}
 </style>
 </head>
 <body>
-<header><h1>TAROT</h1><div class="subtitle">THE RIDER · WAITE INSPIRED</div></header>
+<header><h1>TAROT</h1><div class="subtitle">THE RIDER · WAITE · SMITH</div></header>
 <main>
 <div class="controls" id="modes">
 <button class="tab active" data-mode="three">三张</button>
@@ -52,71 +51,19 @@ const $=id=>document.getElementById(id);
 function rnd(n){let a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
 function shuffle(){deck=majors.map((x,i)=>({name:x[0],roman:x[1],symbol:x[2],kind:"major",id:i}));suits.forEach((s,si)=>zh.forEach((n,ni)=>deck.push({name:s[0]+" "+n,roman:nums[ni],symbol:s[1],kind:"minor",suit:si,rank:ni,id:22+si*14+ni})));
 for(let i=deck.length-1;i>0;i--){let j=rnd(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}deck.forEach(c=>c.rev=rnd(2)===1)}
-function art(c){
-let sym=c.symbol;
-if(c.kind==="major"){
-const drawings=[
-'<circle cx="50" cy="44" r="19"/><path d="M50 10v10M50 68v10M16 44h10M74 44h10M26 20l7 7m34 34 7 7M74 20l-7 7M33 61l-7 7"/><path d="M39 43q11-14 22 0l-11 17z"/>',
-'<path d="M20 67L50 17l30 50z"/><circle cx="50" cy="43" r="12"/><path d="M50 5v12M12 67h76M30 67l-8 10m48-10 8 10"/>',
-'<path d="M50 12v65M28 24h44M35 24q-15 25 0 25t0-25m30 0q-15 25 0 25t0-25"/><path d="M25 77h50M33 68h34"/>',
-'<path d="M50 13l9 13 16 2-11 12 3 17-17-8-17 8 3-17-11-12 16-2z"/><path d="M25 78q25-20 50 0"/>',
-'<path d="M25 76V26h50v50zM18 26h64M32 26V14h36v12"/><path d="M38 43h24M50 31v32"/>',
-'<path d="M50 12v64M32 25h36M37 25q-12 18 0 28t0-28m26 0q-12 18 0 28t0-28"/><path d="M30 76h40"/>',
-'<path d="M50 13l9 20 22 2-17 14 5 22-19-12-19 12 5-22-17-14 22-2z"/>',
-'<path d="M20 63h60M27 63V35l23-18 23 18v28M37 63V43h26v20"/><path d="M12 75h76"/>',
-'<path d="M50 12q-34 17-10 54l10 11 10-11q24-37-10-54z"/><path d="M50 27v42M35 42l15 9 15-9"/>',
-'<circle cx="50" cy="45" r="27"/><path d="M50 8v10M50 72v10M13 45h10M77 45h10M50 18l-6 8h12zM50 72l-6-8h12z"/>',
-'<path d="M50 12v60M24 28h52M32 28l-12 25h24zM68 28L56 53h24zM30 72h40"/>',
-'<path d="M50 12v64M30 25h40M35 25q-13 20 0 30t0-30m30 0q-13 20 0 30t0-30"/>',
-'<path d="M50 13v58M25 22h50M35 22l-10 25h20zM65 22L55 47h20z"/>',
-'<path d="M50 12v60M25 24h50M34 24q-10 17 0 28t0-28m32 0q-10 17 0 28t0-28"/><path d="M32 76h36"/>',
-'<path d="M50 10v68M20 28h60M27 28l-8 23h16zM73 28l-8 23h16z"/>',
-'<path d="M50 10v68M20 28h60M25 28l-8 24h16zM75 28l-8 24h16zM32 78h36"/>',
-'<path d="M50 10v58M34 18h32M40 68h20M50 68v10"/><path d="M38 24l12-8 12 8-12 18z"/>',
-'<path d="M50 14l7 18 19 1-15 12 5 19-16-11-16 11 5-19-15-12 19-1z"/>',
-'<path d="M50 12v62M23 30q27-27 54 0M23 60q27 27 54 0"/>',
-'<circle cx="50" cy="43" r="24"/><path d="M50 5v14M50 67v14M12 43h14M74 43h14M50 19q-13 12 0 24 13-12 0-24z"/>',
-'<path d="M50 10v62M26 24q24-22 48 0M26 62q24 22 48 0"/><circle cx="50" cy="43" r="11"/>',
-'<circle cx="50" cy="43" r="26"/><path d="M50 17v52M24 43h52M32 25l36 36M68 25L32 61"/>'
-];
-return drawings[c.id]||'<circle cx="50" cy="45" r="28"/>';
+// RWS 1909 原版牌面（公有领域），图片来自 Wikimedia Commons
+const majorFiles=["00_Fool","01_Magician","02_High_Priestess","03_Empress","04_Emperor","05_Hierophant","06_Lovers","07_Chariot","08_Strength","09_Hermit","10_Wheel_of_Fortune","11_Justice","12_Hanged_Man","13_Death","14_Temperance","15_Devil","16_Tower","17_Star","18_Moon","19_Sun","20_Judgement","21_World"];
+const suitFiles=["Wands","Cups","Swords","Pents"];
+function imgUrl(c){
+let f=c.kind==="major"?"RWS_Tarot_"+majorFiles[c.id]+".jpg":suitFiles[c.suit]+String(c.rank+1).padStart(2,"0")+".jpg";
+if(f==="Wands09.jpg")f="Tarot_Nine_of_Wands.jpg";
+return "https://commons.wikimedia.org/wiki/Special:FilePath/"+f+"?width=500";
 }
-let shapes="";
-if(c.kind==="major")shapes=drawingsFallback(c);
-else{
-let n=c.rank<10?c.rank+1:1;
-let pts=[[50,20],[30,35],[70,35],[30,55],[70,55],[50,70],[50,45],[20,45],[80,45],[50,10]];
-shapes=`<path d="M50 10v70"/>`+Array.from({length:n},(_,i)=>{let p=pts[i%pts.length];return `<g transform="translate(${p[0]} ${p[1]})"><path d="M0 -9q-12 9 0 18q12-9 0-18z"/></g>`}).join("");
-if(c.rank>=10)shapes+=`<circle cx="50" cy="45" r="29"/><path d="M35 45h30M50 30v30"/>`;
+function imgError(el){
+if(!el.dataset.retry){el.dataset.retry="1";el.src=el.src.split("?")[0];}
+else el.replaceWith(Object.assign(document.createElement("span"),{className:"fail",textContent:"图片加载失败"}));
 }
-return `<svg viewBox="0 0 100 90" aria-hidden="true"><rect x="7" y="5" width="86" height="80" rx="40" stroke="#ded4c3" stroke-width=".8"/>${shapes}</svg>`;
-}
-function drawingsFallback(c){return artMajor[c.id]||'<circle cx="50" cy="45" r="25"/>'}
-const artMajor=[
-'<circle cx="50" cy="43" r="23"/><path d="M50 8v12M50 66v12M15 43h12M73 43h12M28 21l8 8m28 28 8 8M72 21l-8 8M36 57l-8 8"/><path d="M42 39q8-10 16 0l-8 15z"/>',
-'<path d="M50 10v65M25 26h50M33 26q-12 18 0 28t0-28m34 0q-12 18 0 28t0-28"/><circle cx="50" cy="44" r="9"/>',
-'<path d="M50 10v65M30 22h40M35 22q-12 18 0 27t0-27m30 0q-12 18 0 27t0-27"/>',
-'<path d="M50 13l9 13 16 2-11 12 3 17-17-8-17 8 3-17-11-12 16-2z"/>',
-'<path d="M25 76V26h50v50zM18 26h64M32 26V14h36v12"/><path d="M38 43h24M50 31v32"/>',
-'<path d="M50 12v64M30 25h40M35 25q-12 18 0 28t0-28m30 0q-12 18 0 28t0-28"/>',
-'<path d="M50 13l9 20 22 2-17 14 5 22-19-12-19 12 5-22-17-14 22-2z"/>',
-'<path d="M20 63h60M27 63V35l23-18 23 18v28M37 63V43h26v20"/>',
-'<path d="M50 12q-34 17-10 54l10 11 10-11q24-37-10-54z"/><path d="M50 27v42M35 42l15 9 15-9"/>',
-'<circle cx="50" cy="45" r="27"/><path d="M50 8v10M50 72v10M13 45h10M77 45h10"/>',
-'<path d="M50 12v60M24 28h52M32 28l-12 25h24zM68 28L56 53h24zM30 72h40"/>',
-'<path d="M50 12v64M32 25h36M37 25q-12 18 0 28t0-28m26 0q-12 18 0 28t0-28"/>',
-'<path d="M50 13v58M25 22h50M35 22l-10 25h20zM65 22L55 47h20z"/>',
-'<path d="M50 12v60M25 24h50M34 24q-10 17 0 28t0-28m32 0q-10 17 0 28t0-28"/>',
-'<path d="M50 10v68M20 28h60M27 28l-8 23h16zM73 28l-8 23h16z"/>',
-'<path d="M50 10v68M20 28h60M25 28l-8 24h16zM75 28l-8 24h16z"/>',
-'<path d="M50 10v68M25 28h50M35 28l-10 25h20zM65 28L55 53h20z"/>',
-'<path d="M50 10v68M20 28h60M25 28l-8 24h16zM75 28l-8 24h16z"/>',
-'<path d="M50 14l7 18 19 1-15 12 5 19-16-11-16 11 5-19-15-12 19-1z"/>',
-'<circle cx="50" cy="43" r="24"/><path d="M50 5v14M50 67v14M12 43h14M74 43h14"/>',
-'<path d="M50 10v62M26 24q24-22 48 0M26 62q24 22 48 0"/><circle cx="50" cy="43" r="11"/>',
-'<circle cx="50" cy="43" r="26"/><path d="M50 17v52M24 43h52M32 25l36 36M68 25L32 61"/>'
-];
-function render(n){let chosen=deck.slice(0,n),names=chosen.map((c,i)=>`<div class="card ${c.rev?'reversed':''}"><div class="frame"><div class="inner"><div class="roman">${c.roman}</div><div class="art">${art(c)}</div><div class="name">${c.name}</div></div></div><div class="position">${c.rev?'逆位':'正位'}</div></div>`).join("");
+function render(n){let chosen=deck.slice(0,n),names=chosen.map((c,i)=>`<div class="card ${c.rev?'reversed':''}"><div class="frame"><img src="${imgUrl(c)}" alt="${c.name}" onerror="imgError(this)"></div><div class="name">${c.name}</div><div class="position">${c.rev?'逆位':'正位'}</div></div>`).join("");
 $("cards").innerHTML=`<div class="spread ${mode==='five'?'five':''} ${mode==='custom'?'customgrid':''}">${names}</div>`;$("status").textContent=`已抽出 ${n} 张 · 本轮不重复`}
 function setMode(m){mode=m;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));$("customBox").classList.toggle("show",m==="custom");$("cards").innerHTML='<div class="empty"><span class="star">✧</span>SHUFFLE THE DECK</div>';$("status").textContent="78 张牌 · 等待抽牌"}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
