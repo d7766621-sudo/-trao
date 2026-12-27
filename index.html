@@ -71,4 +71,32 @@ $("draw").onclick=()=>{shuffle();let n=mode==="three"?3:mode==="five"?5:Math.max
 $("reshuffle").onclick=()=>{shuffle();$("cards").innerHTML='<div class="empty"><span class="star">✧</span>牌组已重新洗牌</div>';$("status").textContent="78 张牌 · 等待抽牌"};
 shuffle();
 </script>
+<script>
+// 指定抽牌：输入第几张，例如 3,17,42
+(()=>{
+const tab=document.createElement("button");
+tab.className="tab";tab.dataset.mode="pick";tab.textContent="指定抽牌";
+$("modes").appendChild(tab);
+const box=document.createElement("div");
+box.className="custom";
+box.innerHTML='<label for="pickInput">抽第几张</label><input id="pickInput" placeholder="例如 3,17,42">';
+$("customBox").after(box);
+const baseSetMode=setMode;
+setMode=m=>{baseSetMode(m);box.classList.toggle("show",m==="pick");$("draw").textContent=m==="pick"?"抽取指定的牌":"洗牌 · 抽牌"};
+tab.onclick=()=>setMode("pick");
+const baseDraw=$("draw").onclick;
+$("draw").onclick=e=>{
+if(mode!=="pick")return baseDraw(e);
+const nums=($("pickInput").value.match(/[^\s,，、]+/g)||[]).map(Number);
+const ok=nums.length&&nums.every(n=>Number.isInteger(n)&&n>=1&&n<=78)&&new Set(nums).size===nums.length;
+if(!ok){$("status").textContent="请输入 1–78 之间不重复的数字，用逗号或空格分开";return}
+const all=deck;
+deck=nums.map(n=>all[n-1]);
+render(nums.length);
+deck=all;
+if(nums.length>3)document.querySelector(".spread").classList.add("customgrid");
+document.querySelectorAll(".card .position").forEach((el,i)=>el.textContent="第 "+nums[i]+" 张 · "+el.textContent);
+};
+})();
+</script>
 </body></html>
